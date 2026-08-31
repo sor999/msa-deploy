@@ -22,6 +22,7 @@ public class PostService {
     private final RestTemplate restTemplate;
     private final PostRepository postRepository;
     private final UserClient userClient;
+    private final UserClientWrapper userClientWrapper;
 
     @Value("${services.user.base-url}")
     private String userServiceBaseUrl;
@@ -37,7 +38,7 @@ public class PostService {
                 .build();
 
         Post savedPost = postRepository.save(post);
-        UserDto user = userClient.getUser(savedPost.getUserId());
+        UserDto user = userClientWrapper.getUser(savedPost.getUserId());
         return PostResponseDto.of(savedPost, user);
     }
 
@@ -45,7 +46,7 @@ public class PostService {
     public List<PostResponseDto> getAllPosts() {
         List<Post> posts =  postRepository.findAll();
         return posts.stream()
-                .map(post -> PostResponseDto.of(post, userClient.getUser(post.getUserId())))
+                .map(post -> PostResponseDto.of(post, userClientWrapper.getUser(post.getUserId())))
                 .toList();
     }
     // 게시글 상세 조회
@@ -54,7 +55,7 @@ public class PostService {
                 .orElseThrow(() -> new IllegalArgumentException("게시글을 찾을 수 없습니다."));
 
         // 작성자 정보 가져오기
-        UserDto user = userClient.getUser(post.getUserId());
+        UserDto user = userClientWrapper.getUser(post.getUserId());
 
         return PostResponseDto.of(post, user);
     }
@@ -67,7 +68,7 @@ public class PostService {
 
         post.update(request.getTitle(), request.getContent());
 
-        UserDto user = userClient.getUser(post.getUserId());
+        UserDto user = userClientWrapper.getUser(post.getUserId());
 
         return PostResponseDto.of(post, user);
     }
